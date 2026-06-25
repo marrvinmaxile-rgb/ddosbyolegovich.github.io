@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMP MATRIX DDoS v2.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            color: #00ff00;
+            font-family: 'Press Start 2P', monospace;
+            overflow: hidden;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        .container {
+            position: relative;
+            max-width: 900px;
+            margin: 30px auto;
+            background: rgba(0, 20, 0, 0.85);
+            border: 3px solid #00ff00;
+            padding: 25px;
+            box-shadow: 0 0 40px #00ff41;
+        }
+        h1 {
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000;
+            font-size: 28px;
+            margin: 10px 0;
+        }
+        .warning {
+            color: #ffff00;
+            font-size: 13px;
+        }
+        input, select, button {
+            padding: 12px;
+            margin: 10px 5px;
+            background: #111;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-family: inherit;
+        }
+        button {
+            background: #330000;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 15px 35px;
+        }
+        button:hover {
+            background: #990000;
+            box-shadow: 0 0 20px #ff0000;
+        }
+        #progressContainer {
+            margin: 20px 0;
+            height: 25px;
+            background: #111;
+            border: 2px solid #00ff00;
+            position: relative;
+            overflow: hidden;
+        }
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff00, #ffff00);
+            transition: width 0.3s;
+        }
+        #log {
+            margin-top: 15px;
+            height: 280px;
+            overflow-y: scroll;
+            background: #000;
+            padding: 15px;
+            border: 2px solid #00ff00;
+            font-size: 13px;
+            text-align: left;
+        }
+        .status {
+            font-size: 18px;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #ffff00;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    
+    <div class="container">
+        <h1>💀 SAMP MATRIX DDoS v2.0 💀</h1>
+        <p class="warning">⚠️ SIMULASI SAJA - TIDAK BENAR-BENAR MENYERANG ⚠️</p>
+        
+        <label>Server Target:</label><br>
+        <input type="text" id="target" value="play.samp-server.com" style="width: 380px;">
+        
+        <br>
+        <label>Port:</label>
+        <input type="number" id="port" value="7777" style="width: 100px;">
+        
+        <br><br>
+        <label>Method:</label><br>
+        <select id="method" style="width: 320px;">
+            <option value="SAMP Flood">SAMP Packet Flood</option>
+            <option value="UDP Blast">UDP Blast</option>
+            <option value="Crash Attack">Server Crash Packet</option>
+            <option value="Query Spam">Query Flood</option>
+        </select>
+        
+        <br><br>
+        <label>Power Level:</label><br>
+        <input type="range" id="power" min="500" max="8000" value="3200" style="width: 400px;">
+        <span id="powerValue" style="color:#ffff00;">3200</span> pkt/s
+        
+        <br><br>
+        <button onclick="startAttack()">🚀 START MATRIX ATTACK</button>
+        <button onclick="stopAttack()" style="background:#003300;">⛔ STOP</button>
+        
+        <div id="progressContainer">
+            <div id="progressBar"></div>
+        </div>
+        
+        <div class="status" id="status">Status: Menunggu Target...</div>
+        
+        <div id="log">
+            [MATRIX SYSTEM] Terhubung...<br>
+            [INFO] Fake DDoS Tool Loaded<br>
+        </div>
+    </div>
+
+    <audio id="attackSound" loop>
+        <!-- Beep attack sound simulation -->
+    </audio>
+
+    <script>
+        // Matrix Rain Background
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.height = window.innerHeight;
+        canvas.width = window.innerWidth;
+        
+        const chars = "01アイウエオ123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*()";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff41';
+            ctx.font = `${fontSize}px monospace`;
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+
+        // Variables
+        let attacking = false;
+        let interval;
+        const log = document.getElementById('log');
+        const status = document.getElementById('status');
+        const progressBar = document.getElementById('progressBar');
+        let progress = 0;
+
+        function addLog(msg) {
+            const time = new Date().toLocaleTimeString('id-ID');
+            log.innerHTML += `[${time}] ${msg}<br>`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function startAttack() {
+            if (attacking) return;
+            
+            const target = document.getElementById('target').value;
+            const power = document.getElementById('power').value;
+            
+            attacking = true;
+            progress = 0;
+            
+            status.innerHTML = `🔴 MATRIX ATTACK ON ${target} 🔴`;
+            status.style.color = '#ff0000';
+            
+            addLog(`🚀 Memulai serangan ke ${target}...`);
+            addLog(`💥 Power: ${power} packets/second`);
+            
+            // Fake sound simulation (beep)
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                setInterval(() => {
+                    if (attacking) {
+                        const oscillator = audioCtx.createOscillator();
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(120 + Math.random()*80, audioCtx.currentTime);
+                        oscillator.connect(audioCtx.destination);
+                        oscillator.start();
+                        setTimeout(() => oscillator.stop(), 80);
+                    }
+                }, 300);
+            } catch(e) {}
+
+            interval = setInterval(() => {
+                const packets = Math.floor(Math.random() * 60000) + 25000;
+                addLog(`📡 ${packets.toLocaleString('id-ID')} SAMP packets dikirim`);
+                
+                // Progress bar
+                progress = Math.min(progress + 8, 100);
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    addLog("⚠️ Target overload simulated!");
+                    progress = 0;
+                }
+            }, 450);
+        }
+
+        function stopAttack() {
+            if (!attacking) return;
+            clearInterval(interval);
+            attacking = false;
+            progressBar.style.width = '0%';
+            status.innerHTML = "🟢 ATTACK STOPPED - Target Selamat";
+            status.style.color = '#00ff00';
+            addLog("⛔ Serangan simulasi dihentikan.");
+        }
+
+        // Power slider
+        document.getElementById('power').addEventListener('input', function() {
+            document.getElementById('powerValue').textContent = this.value;
+        });
+
+        // Resize canvas
+        window.addEventListener('resize', () => {
+            canvas.height = window.innerHeight;
+            canvas.width = window.innerWidth;
+        });
+    </script>
+</body>
+</html>
